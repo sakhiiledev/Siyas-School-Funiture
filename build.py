@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Builds the static Siya’s School Furniture site into dist/.
+Edit the data below (products, FAQs, contact) and run: python3 build.py (writes the site into docs/)
+Text in [square brackets] is a placeholder that the client still has to confirm."""
+import json, html, urllib.parse as up
+from pathlib import Path
+
+OUT = Path(__file__).parent / 'docs'
+SITE = 'Siya’s School Furniture'
+PHONE_DISPLAY = '081 704 2312'
+PHONE_TEL = '+27817042312'
+EMAIL = 'siyasschoolfurnituressf@gmail.com'
+ADDRESS = '575 Servaas St, Pretoria West, 0183'
+HOURS = 'Weekdays, 8am to 8pm'
+INSTAGRAM = 'https://www.instagram.com/siyas_school_furnitures/'
+FACEBOOK = 'https://www.facebook.com/profile.php?id=100095042851447'
+WA = 'https://wa.me/27817042312?text='
+def wa(t): return WA + up.quote(t)
+e = html.escape
+
+IMG = {k: f'assets/img/{v}.webp' for k, v in {
+    'hero': 'hero-classroom', 'workshop': 'workshop', 'dcombo': 'double-combo', 'scombo': 'single-combo',
+    'wchair': 'wood-chair', 'tdesk': 'teacher-desk', 'sdesk': 'single-desk', 'ddesk': 'double-desk',
+    'pchair': 'poly-chair', 'tablet': 'tablet-chair', 'stool': 'lab-stool', 'kround': 'kiddies-round',
+    'hex': 'hexagon', 'tchair': 'teacher-chair', 'trap': 'trapezoid', 'train': 'training-table', 'opchair': 'operator-chair', 'bank': 'seating-bank', 'uphol': 'upholstered-chair', 'range': 'chair-range'}.items()}
+
+# Chemcraft photos, used with Chemcraft's permission (confirmed by Sakhile, Dec 16). Loaded from chemcraft.co.za.
+CC = 'https://chemcraft.co.za/wp-content/uploads/'
+IMG.update({
+    'p325': CC + '2025/08/Polyshell-325mm-Red.jpg', 'p325b': CC + '2025/08/Polyshell-325mm-Blue-1.jpg',
+    'p375': CC + '2025/08/Ployshell-375mm-Blue.jpg', 'p375r': CC + '2025/08/Polyshell-375mm-Red.jpg',
+    'p400': CC + '2025/08/POLYSHELLS-SMALL-CLOSED-BACK-Orange-1.png',
+    'p450': CC + '2025/09/Polyshell-450mm-Black.jpg', 'p450b': CC + '2025/09/Polyshell-450mm-Blue.jpg',
+    'p450u': CC + '2025/09/Polyshell-450mm-Burgundy.jpg', 'p450c': CC + '2025/09/Polyshell-450mm-Charcoal.jpg',
+    'p450r': CC + '2025/09/Polyshell-450mm-Red.jpg',
+    'ccombo': CC + '2025/08/DOUBLE-COMBINATION-DESK.png',
+    'csdesk': CC + '2025/08/SINGLE-SECONDARY-EXAM-DESK-STACKABLE.png', 'csdesk2': CC + '2025/08/6-SINGLE-SECONDARY-EXAM-DESK-2.png',
+    'cddesk': CC + '2025/08/DOUBLE-SECONDARY-DESK.png',
+    'ctdesk': CC + '2025/08/TEACHERS-DESK.png', 'ctdesk2': CC + '2025/08/83.png', 'ctdesk3': CC + '2025/09/TEACHERS-DESK-Saligna.jpg',
+    'ctrap': CC + '2025/08/trapezoid_table-2.jpg', 'cptrap': CC + '2025/08/trapezoid_table-3.jpg',
+    'cbaby': CC + '2025/08/68.png', 'cbaby2': CC + '2025/08/70.png', 'cbaby3': CC + '2025/08/84.png', 'cbaby4': CC + '2025/08/69.png',
+    'cjolly': CC + '2025/08/JOLLY-TABLE.png',
+})
+
+CATS = [('combo', 'Combination desks'), ('desks', 'School desks'), ('chairs', 'Polyshell chairs'),
+        ('tables', 'Tables'), ('early', 'Early learning'), ('teacher', 'Teacher furniture')]
+CATNAME = dict(CATS)
+# code, name, category, grades, short description, image key. Codes are placeholders until Siyas confirms them.
+PRODS = [
+    ('SSF-C01', 'Junior single combination desk', 'combo', 'Grade 1 to 5', 'Desk and seat joined in one steel frame, sized for younger learners.', 'ccombo'),
+    ('SSF-C02', 'Junior double combination desk', 'combo', 'Grade 1 to 5', 'Two learners share one desk and bench. Book shelf under the top.', 'ccombo'),
+    ('SSF-C03', 'Senior single combination desk', 'combo', 'Grade 6 to 12', 'Taller desk and seat in one frame for senior phase classrooms.', 'ccombo'),
+    ('SSF-C04', 'Senior double combination desk', 'combo', 'Grade 6 to 12', 'Seats two senior learners with an attached bench and book shelf.', 'ccombo'),
+    ('SSF-D01', 'Foundation single desk', 'desks', 'Grade 1 to 2', 'Low single desk with an open book shelf.', 'csdesk'),
+    ('SSF-D02', 'Intermediate single desk', 'desks', 'Grade 3 to 5', 'Single desk with an open book shelf.', 'csdesk'),
+    ('SSF-D03', 'Senior single desk', 'desks', 'Grade 6 to 12', 'Full height single desk with an open book shelf.', 'csdesk'),
+    ('SSF-D04', 'Junior double desk', 'desks', 'Grade 1 to 5', 'Desk for two learners with a split shelf underneath.', 'cddesk'),
+    ('SSF-D05', 'Senior double desk', 'desks', 'Grade 6 to 12', 'Full height desk for two learners with a split shelf.', 'cddesk'),
+    ('SSF-H01', 'Polyshell chair, 325mm seat', 'chairs', 'Grade R and crèche', 'Small plastic shell chair on a steel frame for the youngest learners. Stacks for storage.', 'p325'),
+    ('SSF-H02', 'Polyshell chair, 375mm seat', 'chairs', 'Grade 1 to 3', 'Primary size plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p375'),
+    ('SSF-H03', 'Polyshell chair, 400mm seat', 'chairs', 'Grade 4 to 7', 'Higher primary plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p400'),
+    ('SSF-H04', 'Polyshell chair, 450mm seat', 'chairs', 'Grade 8 to 12 and adult', 'Full size plastic shell chair for senior classrooms, halls and canteens. Stacks for storage.', 'p450'),
+    ('SSF-T01', 'Rectangular training table', 'tables', 'Senior and adult', 'Wood top on a steel frame for training rooms and libraries.', 'ctrap'),
+    ('SSF-T02', 'Trapezoid group table', 'tables', 'All grades', 'Fits together with others to make group work layouts.', 'ctrap'),
+    ('SSF-K01', 'Baby table with melamine top', 'early', 'Grade R and crèche', 'Low table with a white melamine top on a black or red steel frame.', 'cbaby'),
+    ('SSF-K02', 'Square activity table, 750mm', 'early', 'Grade R and crèche', 'Plastic square table, 750 by 750mm and 500mm high, for group activities.', 'cjolly'),
+    ('SSF-K03', 'Preschool trapezoid table', 'early', 'Grade R and crèche', 'Low trapezoid table with an oak melamine or supawood top. Fits together for group work.', 'cptrap'),
+    ('SSF-E01', "Teacher's desk", 'teacher', 'Staff', 'Wood top with a lockable three drawer pedestal.', 'ctdesk'),
+]
+POLY_COLOURS = ['Charcoal', 'Blue', 'Burgundy', 'Orange', 'Red', 'Beige']
+# Extra details per product. Seat heights follow common South African school sizes. Colours need confirming with the client.
+EXTRA = {
+    'SSF-D01': {'gallery': ['csdesk2']}, 'SSF-D02': {'gallery': ['csdesk2']}, 'SSF-D03': {'gallery': ['csdesk2']},
+    'SSF-E01': {'gallery': ['ctdesk2', 'ctdesk3']},
+    'SSF-K01': {'gallery': ['cbaby2', 'cbaby3', 'cbaby4']},
+    'SSF-H01': {'Seat height': '325mm', 'colours': POLY_COLOURS, 'gallery': ['p325b']},
+    'SSF-H02': {'Seat height': '375mm', 'colours': POLY_COLOURS, 'gallery': ['p375r']},
+    'SSF-H03': {'Seat height': '400mm', 'colours': POLY_COLOURS, 'gallery': []},
+    'SSF-H04': {'Seat height': '450mm', 'colours': POLY_COLOURS, 'gallery': ['p450b', 'p450u', 'p450c', 'p450r']},
+}
+
+def purl(code): return f'product-{code.lower()}.html'
+
+PHASES = [('Grade R and crèche', 'Low tables and kiddies chairs for early learning centres.'),
+          ('Foundation phase', 'Grade 1 to 3 desks and chairs at the right height for small learners.'),
+          ('Intermediate phase', 'Grade 4 to 6 desks, combination desks and chairs.'),
+          ('Senior and FET phase', 'Grade 7 to 12 desks and 450mm polyshell chairs.')]
+STEPS = [('Build your order list', 'Browse the catalogue and add the desks, chairs and tables your school needs.'),
+         ('Send it on WhatsApp', 'One tap sends your list to us. We reply with your quote, delivery cost and lead time.'),
+         ('Delivery or collection', 'We deliver to your school anywhere in South Africa, or you collect in Pretoria.')]
+FAQS = [('Can I buy on the website?', 'No. The website is our catalogue. Orders are placed on WhatsApp so we can confirm stock, delivery and your quote directly.'),
+        ('Do you supply government and private schools?', 'Yes. We supply public schools, independent schools, crèches and training centres. [Confirm or edit.]'),
+        ('Where do you deliver?', 'Nationwide, to schools in every province of South Africa.'),
+        ('Can I collect my order?', 'Yes. Collection is from 575 Servaas St, Pretoria West, at a time we arrange with you.'),
+        ('What are your hours?', 'Weekdays from 8am to 8pm.'),
+        ('How long does an order take?', '[Typical lead time for a school order.]'),
+        ('Can you make custom sizes or colours?', '[Your answer on custom orders.]')]
+TAGLINE = 'Every learner deserves a proper desk. We build ours in Pretoria to stand up to years of daily classroom use.'
+
+WAI = '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M72 104a32 32 0 0 1 32-32l16 32-12.32 18.47a48.19 48.19 0 0 0 25.85 25.85L152 136l32 16a32 32 0 0 1-32 32A80 80 0 0 1 72 104Z"/><path d="M79.93 211.11a96 96 0 1 0-35-35l-11.4 34.2a8 8 0 0 0 10.12 10.12Z"/></svg>'
+ARROW = '<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 128h176M144 56l72 72-72 72"/></svg>'
+LIST = '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 64h176M40 128h176M40 192h176"/></svg>'
+
+NAV = [('index.html', 'Home'), ('catalogue.html', 'Products'), ('book.html', 'Book a visit'), ('book.html#contact', 'Contact')]
+
+
+def page(fname, title, desc, body, current=None, drawer=True, home=False):
+    links = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if current == h else ""}>{t}</a></li>' for h, t in NAV)
+    mlinks = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
+    og = IMG['hero']
+    dr = ''
+    if drawer:
+        dr = f'''
+<button type="button" class="btn btn-primary olbtn" data-open-list>{LIST}<span>Order list · <span data-count>0</span> items</span></button>
+<div class="drawer" id="orderlist" aria-hidden="true">
+<div class="scrim" data-close-list></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ol-title">
+<header><div><h2 id="ol-title" class="heading-6">Your order list</h2><p class="body-6 muted">We reply on WhatsApp with your quote.</p></div><button type="button" class="iconbtn" data-close-list aria-label="Close order list">×</button></header>
+<div class="items"></div>
+<form novalidate>
+<div class="field"><label for="ol-school">School or organisation</label><input class="input" id="ol-school" autocomplete="organization" aria-describedby="ol-school-err"><span class="error" id="ol-school-err" aria-live="polite"></span></div>
+<div class="field"><label for="ol-town">Town or city</label><input class="input" id="ol-town" autocomplete="address-level2" aria-describedby="ol-town-err"><span class="error" id="ol-town-err" aria-live="polite"></span></div>
+<fieldset class="pills"><legend class="legend" style="margin-bottom:8px">Delivery or collection</legend>
+<label><input type="radio" name="ol-how" value="Delivery" checked><span>Delivery</span></label>
+<label><input type="radio" name="ol-how" value="Collection in Pretoria"><span>Collect in Pretoria</span></label></fieldset>
+<button class="btn btn-primary btn-block" type="submit">{WAI} Send list on WhatsApp</button>
+<p class="caption-2 muted">This opens WhatsApp with your list. Nothing is paid on this website.</p>
+</form>
+</section>
+</div>'''
+    return f'''<!doctype html>
+<html lang="en-ZA" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{SITE}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{og}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2F5D57">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+<nav class="navbar" aria-label="Main">
+<a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="40" height="40"><span>Siya’s</span></a>
+<ul class="navlinks">{links}</ul>
+<a class="btn btn-primary btn-sm" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">{WAI}<span class="ctatext">Order on WhatsApp</span></a>
+<button type="button" class="menubtn" aria-expanded="false" aria-controls="mpanel" aria-label="Open menu"><span></span><span></span></button>
+</nav>
+</header>
+<div class="mpanel" id="mpanel">{mlinks}<a class="btn btn-primary" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} Order on WhatsApp</a></div>
+<main id="main">
+{body}
+</main>
+<footer class="footer">
+<div class="wrap cols">
+<div><img src="assets/img/logo.png" alt="Siya’s School Furniture logo" width="64" height="64" style="margin-bottom:12px"><h2>{SITE}</h2><p>School furniture manufacturer in Pretoria. Delivery across South Africa.</p></div>
+<div><h2>Contact</h2><p><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+<div><h2>Workshop</h2><p>{ADDRESS}</p><p>{HOURS}</p></div>
+<div><h2>Follow</h2><p><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a></p><p><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a></p></div>
+</div>
+<div class="wrap legal"><span>© 2026 {SITE}</span><span><a href="privacy.html">Privacy policy</a></span></div>
+</footer>{dr}
+<script src="assets/js/products.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
+'''
+
+
+def pcard(p, i, shop=False):
+    code, n, cat, gr, d, im = p
+    if shop:
+        ctl = f'''<div class="foot" data-add="{code}">
+<button type="button" class="btn btn-primary btn-sm btn-block addbtn" data-addcode="{code}">Add to order list</button>
+<div class="addrow stepper" hidden><div class="qty"><button type="button" data-dec="{code}" aria-label="Fewer {e(n)}">−</button><input type="number" min="0" inputmode="numeric" value="0" data-set="{code}" aria-label="Quantity of {e(n)}"><button type="button" data-inc="{code}" aria-label="More {e(n)}">+</button></div><span class="inlist">In your list</span></div>
+</div>'''
+    else:
+        ctl = f'<div class="foot"><a class="link btn-sm" href="{wa(f"Hello Siya’s School Furniture, I would like a quote for {n} ({code}). Quantity: ")}" target="_blank" rel="noopener">Order on WhatsApp {ARROW}</a></div>'
+    text = f'{code} {n} {CATNAME[cat]} {gr} {d}'.lower()
+    return f'''<article class="card pcard reveal" data-cat="{cat}" data-code="{code}" data-name="{e(n)}" data-order="{i}" data-text="{e(text)}">
+<a class="ph cover" href="{purl(code)}"><img src="{IMG[im]}" alt="{e(n)}" loading="lazy" width="800" height="600">{f'<span class="badge">{gr}</span>' if shop else ''}</a>
+<div class="body">
+<span class="caption-4 muted">{code}{'' if shop else ' · ' + gr}</span>
+<h3 class="title-2" style="font-weight:600"><a href="{purl(code)}" style="text-decoration:none">{e(n)}</a></h3>
+<p class="body-6 muted">{e(d)}</p>
+{ctl}
+</div></article>'''
+
+
+def write(name, s):
+    (OUT / name).write_text(s, encoding='utf-8')
+
+
+# ---------- products.js
+(OUT / 'assets/js/products.js').write_text('window.SIYAS_PRODUCTS=' + json.dumps(
+    [{'code': c, 'name': n, 'cat': k, 'grades': g, 'img': IMG[i], 'url': purl(c)} for c, n, k, g, d, i in PRODS],
+    ensure_ascii=False) + ';\n', encoding='utf-8')
+
+# Logo files live in docs/assets/img: logo.png, favicon.png, apple-touch-icon.png (cropped from the client logo).
+
+# ---------- home
+tiles = ''
+for key, label in CATS:
+    n = sum(1 for p in PRODS if p[2] == key)
+    ex = next(p for p in PRODS if p[2] == key)
+    tiles += f'''<a href="catalogue.html?cat={key}" class="card tile reveal" style="text-decoration:none">
+<div class="ph"><img src="{IMG[ex[5]]}" alt="" loading="lazy" width="800" height="600"></div>
+<div class="tfoot"><span class="title-2" style="font-weight:600">{label}</span><span class="caption-2 muted">{n} products</span></div></a>'''
+BYCODE = {p[0]: p for p in PRODS}
+feat = ''.join(pcard(BYCODE[c], i) for i, c in enumerate(['SSF-C04', 'SSF-H04', 'SSF-E01', 'SSF-K01']))
+phases = ''.join(f'<div class="panel stack-8 reveal"><h3 class="heading-6">{t}</h3><p class="body-6 muted">{d}</p></div>' for t, d in PHASES)
+steps = ''.join(f'<div class="stack-12 reveal"><span class="num">{i + 1}</span><h3 class="heading-6">{t}</h3><p class="muted">{d}</p></div>' for i, (t, d) in enumerate(STEPS))
+faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS)
+words = ' '.join(f'<span class="w">{w}</span>' for w in TAGLINE.split())
+deliv = ''.join(f'<a href="{INSTAGRAM}" target="_blank" rel="noopener">[Instagram delivery photo {i}]</a>' for i in range(1, 5))
+faq_ld = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQS if '[' not in a]}, ensure_ascii=False)
+biz_ld = json.dumps({'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': SITE, 'telephone': PHONE_TEL, 'email': EMAIL,
+    'address': {'@type': 'PostalAddress', 'streetAddress': '575 Servaas St', 'addressLocality': 'Pretoria West', 'postalCode': '0183', 'addressCountry': 'ZA'},
+    'openingHours': 'Mo-Fr 08:00-20:00', 'sameAs': [INSTAGRAM, FACEBOOK]}, ensure_ascii=False)
+
+home = f'''<section class="hero" aria-label="Introduction">
+<img src="{IMG['hero']}" alt="Classroom with rows of wooden school desks" width="1024" height="1280" fetchpriority="high">
+<div class="wrap">
+<p class="eyebrow" style="color:#E5E5E5">School furniture manufacturer, Pretoria</p>
+<h1 class="grad-dark">Furniture for South<br>African classrooms.</h1>
+<div class="hero-row">
+<p class="sub">Desks, chairs and tables for every phase, from Grade R to Grade 12. Made in our Pretoria workshop and delivered to schools nationwide.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-light" href="catalogue.html">Browse the catalogue {ARROW}</a><a class="btn btn-ghost-light" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} WhatsApp us</a></div>
+</div>
+<ul class="hero-facts"><li>Nationwide delivery</li><li>Collection in Pretoria</li><li>Orders on WhatsApp</li><li>{HOURS}</li></ul>
+</div>
+</section>
+
+<section class="section"><div class="wrap stack-48">
+<div class="sechead reveal"><div class="stack-12"><p class="eyebrow">Shop by category</p><h2 class="heading-2 grad">What we make</h2></div><a class="link" href="catalogue.html">View all {len(PRODS)} products {ARROW}</a></div>
+<div class="grid grid-3">{tiles}</div>
+</div></section>
+
+<section class="section soft"><div class="wrap stack-48">
+<div class="stack-12 reveal"><p class="eyebrow">For every phase</p><h2 class="heading-2 grad">Sized for the<br>learners using them</h2><p class="lead">School furniture only works when it fits. We make our desks and chairs in heights for each school phase.</p></div>
+<div class="grid grid-4">{phases}</div>
+</div></section>
+
+<section class="section"><div class="wrap stack-48">
+<div class="sechead reveal"><div class="stack-12"><p class="eyebrow">Most ordered</p><h2 class="heading-2 grad">Popular with schools</h2></div><a class="link" href="catalogue.html">Full catalogue {ARROW}</a></div>
+<div class="grid grid-4">{feat}</div>
+</div></section>
+
+<section class="section" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap"><p class="tagline">{words}</p></div></section>
+
+<section class="section"><div class="wrap stack-48">
+<div class="split reveal">
+<img src="{IMG['workshop']}" alt="Siya’s workshop with finished school desks" loading="lazy" width="1400" height="934">
+<div class="stack-16"><p class="eyebrow">About us</p><h2 class="heading-3 grad">A Pretoria workshop building<br>for South African schools</h2>
+<p class="muted">[Why you started the business: two or three sentences in your own words about how Siya’s began.]</p>
+<p class="muted">Because we make every piece ourselves, we keep quality consistent across large school orders and keep prices fair for school budgets.</p></div>
+</div>
+<div class="stack-24 reveal">
+<div class="sechead"><div class="stack-12"><p class="eyebrow">From our Instagram</p><h2 class="heading-3">Recent deliveries</h2></div><a class="link" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow @siyas_school_furnitures {ARROW}</a></div>
+<div class="deliv">{deliv}</div>
+</div>
+</div></section>
+
+<section class="section soft"><div class="wrap stack-48">
+<div class="stack-12 reveal"><p class="eyebrow">How ordering works</p><h2 class="heading-2 grad">Three steps, no checkout</h2></div>
+<div class="steps">{steps}</div>
+</div></section>
+
+<section class="section"><div class="wrap faq">
+<div class="stack-12 reveal"><p class="eyebrow">Questions</p><h2 class="heading-2 grad">Frequently asked</h2><p class="muted">Anything else, call or WhatsApp {PHONE_DISPLAY}.</p></div>
+<div class="reveal">{faqs}</div>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap"><div class="cta reveal">
+<div><h2 class="heading-3 grad-dark">Furnishing classrooms<br>for the new school year?</h2><p>Build your order list in the catalogue and send it to us on WhatsApp for a full quote.</p></div>
+<a class="btn btn-light" href="catalogue.html">Browse the catalogue {ARROW}</a>
+</div></div></section>
+<script type="application/ld+json">{biz_ld}</script>
+<script type="application/ld+json">{faq_ld}</script>'''
+write('index.html', page('index.html', f'{SITE} | School desks, chairs and tables in Pretoria',
+      'School furniture manufacturer in Pretoria. Desks, chairs and tables for Grade R to Grade 12, delivered nationwide. Order on WhatsApp.', home, 'index.html'))
+
+# ---------- catalogue
+catbtns = f'<li><button type="button" data-cat="all" aria-pressed="true"><span>All products</span><span class="n">{len(PRODS)}</span></button></li>' + ''.join(
+    f'<li><button type="button" data-cat="{k}" aria-pressed="false"><span>{l}</span><span class="n">{sum(1 for p in PRODS if p[2] == k)}</span></button></li>' for k, l in CATS)
+cards = ''.join(pcard(p, i, True) for i, p in enumerate(PRODS))
+cat = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Catalogue</span></nav>
+<div class="sechead" style="margin-top:16px;margin-bottom:40px"><div class="stack-12"><h1 class="heading-2 grad">School furniture</h1><p class="lead" style="font-size:16px;line-height:24px">Add items to your order list, then send it to us on WhatsApp for a quote. Nothing is paid on this website.</p></div>
+<button type="button" class="btn btn-primary" data-open-list>Order list · <span data-count>0</span> items</button></div>
+<div class="shop">
+<aside class="stack-24" aria-label="Categories"><div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Categories</p><ul class="cats">{catbtns}</ul></div>
+<div class="panel stack-8"><h2 class="title-3" style="font-weight:600">Need help choosing?</h2><p class="body-6 muted">Tell us your grades and learner numbers and we'll put the list together for you.</p><a class="link btn-sm" href="{wa('Hello Siya’s School Furniture, please help me choose furniture. Grades: , Learners per class: ')}" target="_blank" rel="noopener">{WAI} Ask on WhatsApp</a></div></aside>
+<section aria-label="Products">
+<div class="tools"><label for="search" class="skip" style="position:absolute;left:-9999px">Search products</label><input type="search" id="search" class="input" placeholder="Search desks, chairs, tables" autocomplete="off">
+<span id="shown" class="caption-2 muted" aria-live="polite">{len(PRODS)} products</span>
+<label for="sort" style="position:absolute;left:-9999px">Sort products</label><select id="sort" class="select"><option value="featured">Sort: Featured</option><option value="name">Sort: Name</option><option value="code">Sort: Product code</option></select></div>
+<div class="grid grid-3" id="products">{cards}</div>
+<div class="empty" id="noresults" hidden><p class="title-3" style="color:var(--ink)">No products match your search</p><p class="body-6" style="margin-top:8px">Try another word, or ask us on WhatsApp. We also make to order.</p><button type="button" class="btn btn-secondary btn-sm" id="clearsearch" style="margin-top:16px">Clear search</button></div>
+</section></div></div>'''
+write('catalogue.html', page('catalogue.html', f'Catalogue | {SITE}',
+      'Browse school desks, combination desks, chairs, tables and early learning furniture. Build an order list and send it on WhatsApp for a quote.', cat, 'catalogue.html'))
+
+# ---------- product pages
+for p in PRODS:
+    code, n, k, gr, d, im = p
+    rel = [q for q in PRODS if q[2] == k and q[0] != code][:2]
+    rel += [q for q in PRODS if q not in rel and q[0] != code and q[2] != k][:4 - len(rel)]
+    relh = ''.join(f'''<a href="{purl(q[0])}" class="card reveal" style="text-decoration:none"><div class="ph"><img src="{IMG[q[5]]}" alt="" loading="lazy" width="800" height="600"></div>
+<div class="body" style="gap:4px"><span class="caption-4 muted">{q[0]} · {q[3]}</span><span class="title-3" style="font-weight:600">{e(q[1])}</span></div></a>''' for q in rel)
+    ex = EXTRA.get(code, {})
+    gallery = [(IMG[im], n)] + [(IMG[g], n + ', another view') for g in ex.get('gallery', [])] + [(IMG['hero'], 'School desks in a classroom'), (IMG['workshop'], 'Desks in the Siya’s workshop')]
+    cols = ex.get('colours', [])
+    colh = ''
+    if len(cols) > 1:
+        colh = '<fieldset class="pills" id="pcolour"><legend class="legend" style="margin-bottom:8px">Colour</legend>' + ''.join(f'<label><input type="radio" name="pcol" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(cols)) + '</fieldset>'
+    extra_rows = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in ex.items() if k not in ('colours', 'gallery'))
+    if cols: extra_rows += f'<tr><th scope="row">Colours</th><td>{", ".join(cols)} [confirm]</td></tr>'
+    thumbs = ''.join(f'<button type="button" data-src="{s}" data-alt="{e(a)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Show photo {i + 1}"><img src="{s}" alt=""></button>' for i, (s, a) in enumerate(gallery))
+    body = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="catalogue.html">Catalogue</a><span aria-hidden="true">/</span><a href="catalogue.html?cat={k}">{CATNAME[k]}</a><span aria-hidden="true">/</span><span aria-current="page">{e(n)}</span></nav>
+<div class="pd" style="margin-top:24px">
+<div class="gallery"><div class="main"><img src="{IMG[im]}" alt="{e(n)}" width="800" height="600"></div><div class="thumbs">{thumbs}</div></div>
+<div class="stack-24">
+<div class="stack-12"><span class="caption-4 muted">{code} · {CATNAME[k]}</span><h1 class="heading-3 grad">{e(n)}</h1><p class="muted">{e(d)}</p></div>
+{colh}
+<div class="stack-8"><span class="legend">Quantity</span><div class="addrow"><div class="qty"><button type="button" data-pstep="-1" aria-label="Fewer">−</button><input id="pqty" type="number" min="1" inputmode="numeric" value="30" aria-label="Quantity"><button type="button" data-pstep="1" aria-label="More">+</button></div></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><a id="pwa" class="btn btn-primary" data-code="{code}" data-name="{e(n)}" href="{wa(f'Hello Siya’s School Furniture, I would like a quote for 30 x {n} ({code}).')}" target="_blank" rel="noopener">{WAI} Order on WhatsApp</a>
+<button type="button" class="btn btn-secondary" data-addcode="{code}" data-qty-from="#pqty" data-open-after>Add to order list</button></div>
+<div class="perks"><div><strong style="font-weight:600">Nationwide delivery</strong><br><span class="muted">Quoted with your order</span></div><div><strong style="font-weight:600">Collect in Pretoria</strong><br><span class="muted">{HOURS}</span></div></div>
+<div class="stack-8"><h2 class="title-3" style="font-weight:600">Specifications</h2>
+<table class="specs"><tbody>
+<tr><th scope="row">Product code</th><td>{code}</td></tr>
+<tr><th scope="row">Grades</th><td>{gr}</td></tr>
+{extra_rows}
+<tr><th scope="row">Materials</th><td>[Confirm materials and finish]</td></tr>
+<tr><th scope="row">Size (L × W × H)</th><td>[Size in mm]</td></tr>
+<tr><th scope="row">Delivery</th><td>Nationwide, or collect in Pretoria</td></tr>
+</tbody></table></div>
+</div></div>
+<section class="stack-24" style="margin-top:96px"><h2 class="heading-5">Often ordered with</h2><div class="grid grid-4">{relh}</div></section>
+</div>'''
+    write(purl(code), page(purl(code), f'{n} ({code}) | {SITE}', f'{n} for {gr}. {d} Order on WhatsApp from {SITE}, Pretoria.', body, 'catalogue.html'))
+
+# ---------- book and contact
+times = ''.join(f'<option>{h:02d}:00</option>' for h in range(8, 20))
+book = f'''<div class="wrap" style="padding-top:64px;padding-bottom:96px">
+<div class="split" style="align-items:start">
+<div class="stack-24"><h1 class="heading-2 grad">Book a visit</h1><p class="lead">Arrange a collection, a showroom visit to see the furniture in person, or a call to quote for your school. We confirm every booking on WhatsApp.</p>
+<img src="{IMG['workshop']}" alt="Siya’s workshop in Pretoria West" loading="lazy" width="1400" height="934"></div>
+<form id="bookform" class="panel stack-24" novalidate style="padding:32px">
+<fieldset class="pills"><legend class="legend" style="margin-bottom:8px">Type of booking</legend>
+<label><input type="radio" name="b-type" value="Collection"><span>Collection</span></label>
+<label><input type="radio" name="b-type" value="Showroom visit" checked><span>Showroom visit</span></label>
+<label><input type="radio" name="b-type" value="Quote call"><span>Quote call</span></label></fieldset>
+<div class="form-grid">
+<div class="field"><label for="b-date">Day</label><input class="input" type="date" id="b-date" aria-describedby="b-date-err"><span class="error" id="b-date-err" aria-live="polite"></span></div>
+<div class="field"><label for="b-time">Time</label><select class="select" id="b-time" aria-describedby="b-time-err"><option value="">Choose a time</option>{times}</select><span class="error" id="b-time-err" aria-live="polite"></span></div>
+<div class="field"><label for="b-name">Your name</label><input class="input" id="b-name" autocomplete="name" aria-describedby="b-name-err"><span class="error" id="b-name-err" aria-live="polite"></span></div>
+<div class="field"><label for="b-school">School or organisation</label><input class="input" id="b-school" autocomplete="organization" aria-describedby="b-school-err"><span class="error" id="b-school-err" aria-live="polite"></span></div>
+</div>
+<div class="field"><label for="b-notes">Notes (optional)</label><textarea class="input" id="b-notes" rows="3" placeholder="What would you like to see or discuss?"></textarea></div>
+<div class="summary"><p class="caption-4 muted" style="text-transform:uppercase;letter-spacing:0.08em">Your booking</p><p class="title-3" id="b-summary" aria-live="polite" style="margin-top:4px">Showroom visit</p></div>
+<button class="btn btn-primary btn-block" type="submit">{WAI} Request booking on WhatsApp</button>
+<p class="caption-2 muted">Open weekdays, 8am to 8pm. Collection can be arranged.</p>
+</form>
+</div></div>
+<section id="contact" class="section soft"><div class="wrap grid grid-4 contactgrid" style="align-items:start">
+<div class="stack-8"><h2 class="heading-3">Contact</h2><p class="body-6 muted">Delivery across South Africa. Collection in Pretoria by arrangement.</p></div>
+<div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Phone and WhatsApp</p><a class="heading-6" href="tel:{PHONE_TEL}" style="text-decoration:none">{PHONE_DISPLAY}</a></div>
+<div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Email</p><a class="body-6" href="mailto:{EMAIL}" style="word-break:break-all">{EMAIL}</a></div>
+<div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Workshop</p><p class="body-6">{ADDRESS}</p><p class="body-6 muted">{HOURS}</p><a class="link btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query={up.quote(ADDRESS)}" target="_blank" rel="noopener">Get directions {ARROW}</a></div>
+</div></section>'''
+write('book.html', page('book.html', f'Book a visit and contact | {SITE}',
+      'Book a collection, showroom visit or quote call with Siya’s School Furniture in Pretoria West. Phone and WhatsApp 081 704 2312.', book, 'book.html'))
+
+# ---------- privacy (placeholder) and 404
+priv = f'''<div class="wrap stack-24" style="padding-top:64px;padding-bottom:96px;max-width:760px">
+<h1 class="heading-2 grad">Privacy policy</h1>
+<p class="muted">[This page needs the client's privacy policy before launch. Under POPIA it should say what personal information is collected, why, and how to ask for it to be removed.]</p>
+<p>This website does not take payments and does not store your details on a server. Your order list is kept only in your own browser. When you send an order or booking, it opens WhatsApp with a message that you choose to send to us.</p>
+<p>Questions about your information: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+</div>'''
+write('privacy.html', page('privacy.html', f'Privacy policy | {SITE}', f'How {SITE} handles your information.', priv))
+nf = f'''<div class="wrap center"><div class="stack-24" style="padding:96px 0"><p class="eyebrow">Page not found</p><h1 class="heading-1 grad">This page has<br>moved or never existed.</h1>
+<p class="lead">The link may be old. Try the catalogue, or ask us on WhatsApp.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-primary" href="catalogue.html">Browse the catalogue</a><a class="btn btn-secondary" href="index.html">Back to home</a></div></div></div>'''
+write('404.html', page('404.html', f'Page not found | {SITE}', 'This page could not be found.', nf, drawer=False).replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/'))
+print('built', len(list(OUT.glob('*.html'))), 'pages')
