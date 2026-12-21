@@ -106,10 +106,12 @@ LIST = '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="cu
 NAV = [('index.html', 'Home'), ('catalogue.html', 'Products'), ('book.html', 'Book a visit'), ('book.html#contact', 'Contact')]
 
 
-def page(fname, title, desc, body, current=None, drawer=True, home=False):
+def page(fname, title, desc, body, current=None, drawer=True, home=False, image=None, ld=None):
     links = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if current == h else ""}>{t}</a></li>' for h, t in NAV)
     mlinks = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    og = SITE_URL + '/' + IMG['hero']
+    _im = image or IMG['hero']
+    og = _im if _im.startswith('http') else SITE_URL + '/' + _im
+    ldh = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     robots = '<meta name="robots" content="noindex">\n' if fname == '404.html' else ''
     canon = SITE_URL + '/' + ('' if fname == 'index.html' else fname)
     dr = ''
@@ -144,6 +146,8 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{og}">
+<meta property="og:locale" content="en_ZA">
+{ldh}
 <meta property="og:url" content="{canon}">
 <link rel="canonical" href="{canon}">
 <meta name="twitter:card" content="summary_large_image">
@@ -161,7 +165,7 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False):
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
 <nav class="navbar" aria-label="Main">
-<a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="40" height="40"><span>Siya’s</span></a>
+<a class="brand" href="index.html"><img src="assets/img/logo.png" alt="Siya’s School Furniture logo" width="40" height="40"><span>Siya’s</span></a>
 <ul class="navlinks">{links}</ul>
 <a class="btn btn-primary btn-sm" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">{WAI}<span class="ctatext">Order on WhatsApp</span></a>
 <button type="button" class="menubtn" aria-expanded="false" aria-controls="mpanel" aria-label="Open menu"><span></span><span></span></button>
@@ -224,7 +228,7 @@ for key, label in CATS:
     n = sum(1 for p in PRODS if p[2] == key)
     ex = next(p for p in PRODS if p[2] == key)
     tiles += f'''<a href="catalogue.html?cat={key}" class="card tile reveal" style="text-decoration:none">
-<div class="ph"><img src="{IMG[ex[5]]}" alt="" loading="lazy" width="800" height="600"></div>
+<div class="ph"><img src="{IMG[ex[5]]}" alt="{e(ex[1])}" loading="lazy" width="800" height="600"></div>
 <div class="tfoot"><span class="title-2" style="font-weight:600">{label}</span><span class="caption-2 muted">{n} products</span></div></a>'''
 BYCODE = {p[0]: p for p in PRODS}
 feat = ''.join(pcard(BYCODE[c], i) for i, c in enumerate(['SSF-C04', 'SSF-H04', 'SSF-E01', 'SSF-K01']))
@@ -235,14 +239,17 @@ words = ' '.join(f'<span class="w">{w}</span>' for w in TAGLINE.split())
 faq_ld = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
     {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQS if '[' not in a]}, ensure_ascii=False)
 biz_ld = json.dumps({'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': SITE, 'url': SITE_URL, 'image': SITE_URL + '/assets/img/logo.png', 'telephone': PHONE_TEL, 'email': EMAIL,
-    'address': {'@type': 'PostalAddress', 'streetAddress': '575 Servaas St', 'addressLocality': 'Pretoria West', 'postalCode': '0183', 'addressCountry': 'ZA'},
-    'openingHours': 'Mo-Fr 08:00-20:00', 'sameAs': [INSTAGRAM, FACEBOOK]}, ensure_ascii=False)
+    'address': {'@type': 'PostalAddress', 'streetAddress': '575 Servaas St', 'addressLocality': 'Pretoria West', 'addressRegion': 'Gauteng', 'postalCode': '0183', 'addressCountry': 'ZA'},
+    'openingHours': 'Mo-Fr 08:00-20:00', 'sameAs': [INSTAGRAM, FACEBOOK], 'logo': SITE_URL + '/assets/img/logo.png',
+    'description': 'School furniture manufacturer in Pretoria West. School desks, combination desks, polyshell chairs and classroom tables, delivered across South Africa.',
+    'areaServed': {'@type': 'Country', 'name': 'South Africa'}, 'hasMap': 'https://www.google.com/maps/search/?api=1&query=575+Servaas+St,+Pretoria+West,+0183',
+    'address_region_placeholder': None}, ensure_ascii=False)
 
 home = f'''<section class="hero" aria-label="Introduction">
 <img src="{IMG['hero']}" alt="Classroom with rows of wooden school desks" width="1024" height="1280" fetchpriority="high">
 <div class="wrap">
 <p class="eyebrow" style="color:#E5E5E5">School furniture manufacturer, Pretoria</p>
-<h1 class="grad-dark">Furniture for South<br>African classrooms.</h1>
+<h1 class="grad-dark">School furniture for<br>South African classrooms.</h1>
 <div class="hero-row">
 <p class="sub">Desks, chairs and tables for every phase, from Grade R to Grade 12. Made in our Pretoria workshop and delivered to schools nationwide.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-light" href="catalogue.html">Browse the catalogue {ARROW}</a><a class="btn btn-ghost-light" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} WhatsApp us</a></div>
@@ -293,13 +300,15 @@ home = f'''<section class="hero" aria-label="Introduction">
 </div></div></section>
 <script type="application/ld+json">{biz_ld}</script>
 <script type="application/ld+json">{faq_ld}</script>'''
-write('index.html', page('index.html', f'{SITE} | School desks, chairs and tables in Pretoria',
-      'School furniture manufacturer in Pretoria. Desks, chairs and tables for Grade R to Grade 12, delivered nationwide. Order on WhatsApp.', home, 'index.html'))
+write('index.html', page('index.html', f'School furniture in Pretoria | Desks, chairs and tables | Siya’s',
+      'School furniture manufacturer in Pretoria West. School desks, polyshell chairs and classroom tables for Grade R to Grade 12, delivered across South Africa.', home, 'index.html'))
 
 # ---------- catalogue
 catbtns = f'<li><button type="button" data-cat="all" aria-pressed="true"><span>All products</span><span class="n">{len(PRODS)}</span></button></li>' + ''.join(
     f'<li><button type="button" data-cat="{k}" aria-pressed="false"><span>{l}</span><span class="n">{sum(1 for p in PRODS if p[2] == k)}</span></button></li>' for k, l in CATS)
 cards = ''.join(pcard(p, i, True) for i, p in enumerate(PRODS))
+CAT_LD = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'School furniture catalogue', 'itemListElement': [
+    {'@type': 'ListItem', 'position': i + 1, 'url': SITE_URL + '/' + purl(p[0]), 'name': p[1]} for i, p in enumerate(PRODS)]}
 cat = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Catalogue</span></nav>
 <div class="sechead" style="margin-top:16px;margin-bottom:40px"><div class="stack-12"><h1 class="heading-2 grad">School furniture</h1><p class="lead" style="font-size:16px;line-height:24px">Add items to your order list, then send it to us on WhatsApp for a quote. Nothing is paid on this website.</p></div>
@@ -314,15 +323,15 @@ cat = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
 <div class="grid grid-3" id="products">{cards}</div>
 <div class="empty" id="noresults" hidden><p class="title-3" style="color:var(--ink)">No products match your search</p><p class="body-6" style="margin-top:8px">Try another word, or ask us on WhatsApp. We also make to order.</p><button type="button" class="btn btn-secondary btn-sm" id="clearsearch" style="margin-top:16px">Clear search</button></div>
 </section></div></div>'''
-write('catalogue.html', page('catalogue.html', f'Catalogue | {SITE}',
-      'Browse school desks, combination desks, chairs, tables and early learning furniture. Build an order list and send it on WhatsApp for a quote.', cat, 'catalogue.html'))
+write('catalogue.html', page('catalogue.html', f'School furniture catalogue: desks, chairs and tables | Siya’s',
+      'Browse school desks, combination desks, polyshell chairs, classroom tables and preschool furniture made in Pretoria. Send your list on WhatsApp for a quote.', cat, 'catalogue.html', ld=[CAT_LD]))
 
 # ---------- product pages
 for p in PRODS:
     code, n, k, gr, d, im = p
     rel = [q for q in PRODS if q[2] == k and q[0] != code][:2]
     rel += [q for q in PRODS if q not in rel and q[0] != code and q[2] != k][:4 - len(rel)]
-    relh = ''.join(f'''<a href="{purl(q[0])}" class="card reveal" style="text-decoration:none"><div class="ph"><img src="{IMG[q[5]]}" alt="" loading="lazy" width="800" height="600"></div>
+    relh = ''.join(f'''<a href="{purl(q[0])}" class="card reveal" style="text-decoration:none"><div class="ph"><img src="{IMG[q[5]]}" alt="{e(q[1])}" loading="lazy" width="800" height="600"></div>
 <div class="body" style="gap:4px"><span class="caption-4 muted">{q[0]} · {q[3]}</span><span class="title-3" style="font-weight:600">{e(q[1])}</span></div></a>''' for q in rel)
     ex = EXTRA.get(code, {})
     gallery = [(IMG[im], n)] + [(IMG[g], n + ', another view') for g in ex.get('gallery', [])] + [(IMG['hero'], 'School desks in a classroom'), (IMG['workshop'], 'Desks in the Siya’s workshop')]
@@ -332,7 +341,7 @@ for p in PRODS:
         colh = '<fieldset class="pills" id="pcolour"><legend class="legend" style="margin-bottom:8px">Colour</legend>' + ''.join(f'<label><input type="radio" name="pcol" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(cols)) + '</fieldset>'
     extra_rows = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in ex.items() if k not in ('colours', 'gallery'))
     if cols: extra_rows += f'<tr><th scope="row">Colours</th><td>{", ".join(cols)} [confirm]</td></tr>'
-    thumbs = ''.join(f'<button type="button" data-src="{s}" data-alt="{e(a)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Show photo {i + 1}"><img src="{s}" alt=""></button>' for i, (s, a) in enumerate(gallery))
+    thumbs = ''.join(f'<button type="button" data-src="{s}" data-alt="{e(a)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Show photo {i + 1}"><img src="{s}" alt="{e(a)}" loading="lazy"></button>' for i, (s, a) in enumerate(gallery))
     body = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="catalogue.html">Catalogue</a><span aria-hidden="true">/</span><a href="catalogue.html?cat={k}">{CATNAME[k]}</a><span aria-hidden="true">/</span><span aria-current="page">{e(n)}</span></nav>
 <div class="pd" style="margin-top:24px">
@@ -356,7 +365,15 @@ for p in PRODS:
 </div></div>
 <section class="stack-24" style="margin-top:96px"><h2 class="heading-5">Often ordered with</h2><div class="grid grid-4">{relh}</div></section>
 </div>'''
-    write(purl(code), page(purl(code), f'{n} ({code}) | {SITE}', f'{n} for {gr}. {d} Order on WhatsApp from {SITE}, Pretoria.', body, 'catalogue.html'))
+    _d = f'{n} for {gr}. {d}'
+    while len(_d) > 120 and _d.count('. ') > 1:
+        _d = _d[:_d.rstrip('.').rfind('. ') + 1]
+    _d += ' Made in Pretoria, delivered nationwide.'
+    _bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE_URL + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Catalogue', 'item': SITE_URL + '/catalogue.html'},
+        {'@type': 'ListItem', 'position': 3, 'name': n, 'item': SITE_URL + '/' + purl(code)}]}
+    write(purl(code), page(purl(code), f'{n} | School furniture Pretoria | Siya’s', _d, body, 'catalogue.html', image=IMG[im], ld=[_bc]))
 
 # ---------- book and contact
 times = ''.join(f'<option>{h:02d}:00</option>' for h in range(8, 20))
@@ -387,7 +404,7 @@ book = f'''<div class="wrap" style="padding-top:64px;padding-bottom:96px">
 <div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Email</p><a class="body-6" href="mailto:{EMAIL}" style="word-break:break-all">{EMAIL}</a></div>
 <div class="stack-8"><p class="eyebrow" style="color:var(--muted)">Workshop</p><p class="body-6">{ADDRESS}</p><p class="body-6 muted">{HOURS}</p><a class="link btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query={up.quote(ADDRESS)}" target="_blank" rel="noopener">Get directions {ARROW}</a></div>
 </div></section>'''
-write('book.html', page('book.html', f'Book a visit and contact | {SITE}',
+write('book.html', page('book.html', f'Contact and visits | Siya’s School Furniture, Pretoria West',
       'Book a collection, showroom visit or quote call with Siya’s School Furniture in Pretoria West. Phone and WhatsApp 081 704 2312.', book, 'book.html'))
 
 # ---------- privacy (placeholder) and 404
