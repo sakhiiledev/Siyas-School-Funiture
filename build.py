@@ -418,4 +418,6 @@ _pages = ['index.html', 'catalogue.html', 'book.html', 'privacy.html'] + sorted(
 _urls = ''.join(f'<url><loc>{SITE_URL}/{"" if p == "index.html" else p}</loc><lastmod>{_today}</lastmod></url>\n' for p in _pages)
 write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{_urls}</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n')
+INDEXNOW_KEY = 'e9293b56c7d4ba65eb4d6b30ca609d96'
+write(INDEXNOW_KEY + '.txt', INDEXNOW_KEY)
 print('built', len(list(OUT.glob('*.html'))), 'pages')
