@@ -262,3 +262,5 @@ img[src*="chemcraft.co.za"]{object-fit:contain!important;background:#fff}
 .swatches input:checked+span{background:var(--c);border-color:var(--c);color:#fff}
 .swatches input:checked+span .dot{box-shadow:0 0 0 2px #fff}
 .swatches input:checked+span[data-light]{color:var(--ink)}
+
+img.logo-panel,.split img.logo-panel{width:100%;max-width:440px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;justify-self:center}

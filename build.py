@@ -279,7 +279,7 @@ home = f'''<section class="hero" aria-label="Introduction">
 
 <section class="section"><div class="wrap stack-48">
 <div class="split reveal">
-<img src="{IMG['workshop']}" alt="Siya’s workshop with finished school desks" loading="lazy" width="1400" height="934">
+<img class="logo-panel" src="assets/img/logo-large.webp" alt="Siya’s School Furniture logo" loading="lazy" width="600" height="600">
 <div class="stack-16"><p class="eyebrow">About us</p><h2 class="heading-3 grad">A Pretoria workshop building<br>for South African schools</h2>
 <p class="muted">Siya’s School Furniture started in Pretoria West with one aim: give schools sturdy classroom furniture at prices that fit a school budget.</p>
 <p class="muted">Because we make every piece ourselves, we keep quality consistent across large school orders and keep prices fair for school budgets.</p></div>
@@ -384,7 +384,7 @@ times = ''.join(f'<option>{h:02d}:00</option>' for h in range(8, 20))
 book = f'''<div class="wrap" style="padding-top:64px;padding-bottom:96px">
 <div class="split" style="align-items:start">
 <div class="stack-24"><h1 class="heading-2 grad">Book a visit</h1><p class="lead">Arrange a collection, a showroom visit to see the furniture in person, or a call to quote for your school. We confirm every booking on WhatsApp.</p>
-<img src="{IMG['workshop']}" alt="Siya’s workshop in Pretoria West" loading="lazy" width="1400" height="934"></div>
+<img class="logo-panel" src="assets/img/logo-large.webp" alt="Siya’s School Furniture logo" loading="lazy" width="600" height="600"></div>
 <form id="bookform" class="panel stack-24" novalidate style="padding:32px">
 <fieldset class="pills"><legend class="legend" style="margin-bottom:8px">Type of booking</legend>
 <label><input type="radio" name="b-type" value="Collection"><span>Collection</span></label>
