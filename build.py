@@ -61,7 +61,7 @@ PRODS = [
     ('SSF-H01', 'Polyshell chair, 325mm seat', 'chairs', 'Grade R and crèche', 'Small plastic shell chair on a steel frame for the youngest learners. Stacks for storage.', 'p325'),
     ('SSF-H02', 'Polyshell chair, 375mm seat', 'chairs', 'Grade 1 to 3', 'Primary size plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p375'),
     ('SSF-H03', 'Polyshell chair, 400mm seat', 'chairs', 'Grade 4 to 7', 'Higher primary plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p400'),
-    ('SSF-H04', 'Polyshell chair, 450mm seat', 'chairs', 'Grade 8 to 12 and adult', 'Full size plastic shell chair for senior classrooms, halls and canteens. Stacks for storage.', 'p450'),
+    ('SSF-H04', 'Polyshell chair, 450mm seat', 'chairs', 'Grade 8 to 12 and adult', 'Full size plastic shell chair for senior classrooms, halls and canteens. Stacks for storage.', 'p450c'),
     ('SSF-T01', 'Rectangular training table', 'tables', 'Senior and adult', 'Wood top on a steel frame for training rooms and libraries.', 'ctrap'),
     ('SSF-T02', 'Trapezoid group table', 'tables', 'All grades', 'Fits together with others to make group work layouts.', 'ctrap'),
     ('SSF-K01', 'Baby table with melamine top', 'early', 'Grade R and crèche', 'Low table with a white melamine top on a black or red steel frame.', 'cbaby'),
@@ -70,15 +70,17 @@ PRODS = [
     ('SSF-E01', "Teacher's desk", 'teacher', 'Staff', 'Wood top with a lockable three drawer pedestal.', 'ctdesk'),
 ]
 POLY_COLOURS = ['Charcoal', 'Blue', 'Burgundy', 'Orange', 'Red', 'Beige']
+COLOUR_HEX = {'Charcoal': '#3A3F44', 'Blue': '#1E4FA0', 'Burgundy': '#7A1F2B', 'Orange': '#E8731A', 'Red': '#C62828', 'Beige': '#D9C4A0'}
+LIGHT = {'Beige'}
 # Extra details per product. Seat heights follow common South African school sizes. Colours need confirming with the client.
 EXTRA = {
     'SSF-D01': {'gallery': ['csdesk2']}, 'SSF-D02': {'gallery': ['csdesk2']}, 'SSF-D03': {'gallery': ['csdesk2']},
     'SSF-E01': {'gallery': ['ctdesk2', 'ctdesk3']},
     'SSF-K01': {'gallery': ['cbaby2', 'cbaby3', 'cbaby4']},
-    'SSF-H01': {'Seat height': '325mm', 'colours': POLY_COLOURS, 'gallery': ['p325b']},
-    'SSF-H02': {'Seat height': '375mm', 'colours': POLY_COLOURS, 'gallery': ['p375r']},
-    'SSF-H03': {'Seat height': '400mm', 'colours': POLY_COLOURS, 'gallery': []},
-    'SSF-H04': {'Seat height': '450mm', 'colours': POLY_COLOURS, 'gallery': ['p450b', 'p450u', 'p450c', 'p450r']},
+    'SSF-H01': {'Seat height': '325mm', 'colours': POLY_COLOURS, 'gallery': ['p325b'], 'colour_imgs': {'Red': 'p325', 'Blue': 'p325b'}},
+    'SSF-H02': {'Seat height': '375mm', 'colours': POLY_COLOURS, 'gallery': ['p375r'], 'colour_imgs': {'Blue': 'p375', 'Red': 'p375r'}},
+    'SSF-H03': {'Seat height': '400mm', 'colours': POLY_COLOURS, 'gallery': [], 'colour_imgs': {'Orange': 'p400'}},
+    'SSF-H04': {'Seat height': '450mm', 'colours': POLY_COLOURS, 'gallery': ['p450b', 'p450u', 'p450r'], 'colour_imgs': {'Charcoal': 'p450c', 'Blue': 'p450b', 'Burgundy': 'p450u', 'Red': 'p450r'}},
 }
 
 def purl(code): return f'product-{code.lower()}.html'
@@ -338,8 +340,12 @@ for p in PRODS:
     cols = ex.get('colours', [])
     colh = ''
     if len(cols) > 1:
-        colh = '<fieldset class="pills" id="pcolour"><legend class="legend" style="margin-bottom:8px">Colour</legend>' + ''.join(f'<label><input type="radio" name="pcol" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(cols)) + '</fieldset>'
-    extra_rows = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in ex.items() if k not in ('colours', 'gallery'))
+        cimg = {c: IMG[k] for c, k in ex.get('colour_imgs', {}).items()}
+        first = next((c for c in cols if cimg.get(c) == IMG[im]), cols[0])
+        colh = '<fieldset class="pills swatches" id="pcolour"><legend class="legend" style="margin-bottom:8px">Colour</legend>' + ''.join(
+            f'<label><input type="radio" name="pcol" value="{e(c)}"' + (f' data-img="{cimg[c]}"' if c in cimg else '') + (' checked' if c == first else '')
+            + f'><span style="--c:{COLOUR_HEX[c]}"' + (' data-light' if c in LIGHT else '') + f'><i class="dot" aria-hidden="true"></i>{e(c)}</span></label>' for c in cols) + '</fieldset>'
+    extra_rows = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in ex.items() if k not in ('colours', 'gallery', 'colour_imgs'))
     if cols: extra_rows += f'<tr><th scope="row">Colours</th><td>{", ".join(cols)}</td></tr>'
     thumbs = ''.join(f'<button type="button" data-src="{s}" data-alt="{e(a)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Show photo {i + 1}"><img src="{s}" alt="{e(a)}" loading="lazy"></button>' for i, (s, a) in enumerate(gallery))
     body = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">

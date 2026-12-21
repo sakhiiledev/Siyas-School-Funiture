@@ -200,7 +200,20 @@
     $$('[data-pstep]').forEach(function (b) {
       b.addEventListener('click', function () { pq.value = Math.max(1, (parseInt(pq.value, 10) || 1) + parseInt(b.dataset.pstep, 10)); upd(); });
     });
-    pq.addEventListener('input', upd); $$('input[name="pcol"]').forEach(function (r) { r.addEventListener('change', upd); }); upd();
+    pq.addEventListener('input', upd);
+    $$('input[name="pcol"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        upd();
+        var note = $('#colnote');
+        if (!note) { note = document.createElement('p'); note.id = 'colnote'; note.className = 'caption-2 muted'; note.setAttribute('aria-live', 'polite'); note.style.marginTop = '8px'; $('.gallery').appendChild(note); }
+        note.textContent = r.dataset.img ? '' : 'No photo of ' + r.value + ' yet. It is available to order.';
+        if (!r.dataset.img) return;
+        var main = $('.gallery .main img');
+        main.src = r.dataset.img; main.alt = link.dataset.name + ', ' + r.value;
+        $$('.thumbs button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.src === r.dataset.img ? 'true' : 'false'); });
+      });
+    });
+    upd();
   }
 
   /* Booking form */
