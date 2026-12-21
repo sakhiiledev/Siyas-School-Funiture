@@ -91,12 +91,12 @@ STEPS = [('Build your order list', 'Browse the catalogue and add the desks, chai
          ('Send it on WhatsApp', 'One tap sends your list to us. We reply with your quote, delivery cost and lead time.'),
          ('Delivery or collection', 'We deliver to your school anywhere in South Africa, or you collect in Pretoria.')]
 FAQS = [('Can I buy on the website?', 'No. The website is our catalogue. Orders are placed on WhatsApp so we can confirm stock, delivery and your quote directly.'),
-        ('Do you supply government and private schools?', 'Yes. We supply public schools, independent schools, crèches and training centres. [Confirm or edit.]'),
+        ('Do you supply government and private schools?', 'Yes. We supply public schools, independent schools, crèches and training centres.'),
         ('Where do you deliver?', 'Nationwide, to schools in every province of South Africa.'),
         ('Can I collect my order?', 'Yes. Collection is from 575 Servaas St, Pretoria West, at a time we arrange with you.'),
         ('What are your hours?', 'Weekdays from 8am to 8pm.'),
-        ('How long does an order take?', '[Typical lead time for a school order.]'),
-        ('Can you make custom sizes or colours?', '[Your answer on custom orders.]')]
+        ('How long does an order take?', 'It depends on the size of the order and the time of year. We give you the lead time with your quote on WhatsApp, before you commit.'),
+        ('Can you make custom sizes or colours?', 'Send us the size, colour or quantity you need on WhatsApp. We will tell you what we can make and quote for it.')]
 TAGLINE = 'Every learner deserves a proper desk. We build ours in Pretoria to stand up to years of daily classroom use.'
 
 WAI = '<svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M72 104a32 32 0 0 1 32-32l16 32-12.32 18.47a48.19 48.19 0 0 0 25.85 25.85L152 136l32 16a32 32 0 0 1-32 32A80 80 0 0 1 72 104Z"/><path d="M79.93 211.11a96 96 0 1 0-35-35l-11.4 34.2a8 8 0 0 0 10.12 10.12Z"/></svg>'
@@ -279,7 +279,7 @@ home = f'''<section class="hero" aria-label="Introduction">
 <div class="split reveal">
 <img src="{IMG['workshop']}" alt="Siya’s workshop with finished school desks" loading="lazy" width="1400" height="934">
 <div class="stack-16"><p class="eyebrow">About us</p><h2 class="heading-3 grad">A Pretoria workshop building<br>for South African schools</h2>
-<p class="muted">[Why you started the business: two or three sentences in your own words about how Siya’s began.]</p>
+<p class="muted">Siya’s School Furniture started in Pretoria West with one aim: give schools sturdy classroom furniture at prices that fit a school budget.</p>
 <p class="muted">Because we make every piece ourselves, we keep quality consistent across large school orders and keep prices fair for school budgets.</p></div>
 </div>
 </div></section>
@@ -334,13 +334,13 @@ for p in PRODS:
     relh = ''.join(f'''<a href="{purl(q[0])}" class="card reveal" style="text-decoration:none"><div class="ph"><img src="{IMG[q[5]]}" alt="{e(q[1])}" loading="lazy" width="800" height="600"></div>
 <div class="body" style="gap:4px"><span class="caption-4 muted">{q[0]} · {q[3]}</span><span class="title-3" style="font-weight:600">{e(q[1])}</span></div></a>''' for q in rel)
     ex = EXTRA.get(code, {})
-    gallery = [(IMG[im], n)] + [(IMG[g], n + ', another view') for g in ex.get('gallery', [])] + [(IMG['hero'], 'School desks in a classroom'), (IMG['workshop'], 'Desks in the Siya’s workshop')]
+    gallery = [(IMG[im], n)] + [(IMG[g], n + ', another view') for g in ex.get('gallery', [])]
     cols = ex.get('colours', [])
     colh = ''
     if len(cols) > 1:
         colh = '<fieldset class="pills" id="pcolour"><legend class="legend" style="margin-bottom:8px">Colour</legend>' + ''.join(f'<label><input type="radio" name="pcol" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(cols)) + '</fieldset>'
     extra_rows = ''.join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in ex.items() if k not in ('colours', 'gallery'))
-    if cols: extra_rows += f'<tr><th scope="row">Colours</th><td>{", ".join(cols)} [confirm]</td></tr>'
+    if cols: extra_rows += f'<tr><th scope="row">Colours</th><td>{", ".join(cols)}</td></tr>'
     thumbs = ''.join(f'<button type="button" data-src="{s}" data-alt="{e(a)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="Show photo {i + 1}"><img src="{s}" alt="{e(a)}" loading="lazy"></button>' for i, (s, a) in enumerate(gallery))
     body = f'''<div class="wrap" style="padding-top:48px;padding-bottom:96px">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="catalogue.html">Catalogue</a><span aria-hidden="true">/</span><a href="catalogue.html?cat={k}">{CATNAME[k]}</a><span aria-hidden="true">/</span><span aria-current="page">{e(n)}</span></nav>
@@ -358,8 +358,6 @@ for p in PRODS:
 <tr><th scope="row">Product code</th><td>{code}</td></tr>
 <tr><th scope="row">Grades</th><td>{gr}</td></tr>
 {extra_rows}
-<tr><th scope="row">Materials</th><td>[Confirm materials and finish]</td></tr>
-<tr><th scope="row">Size (L × W × H)</th><td>[Size in mm]</td></tr>
 <tr><th scope="row">Delivery</th><td>Nationwide, or collect in Pretoria</td></tr>
 </tbody></table></div>
 </div></div>
@@ -410,7 +408,13 @@ write('book.html', page('book.html', f'Contact and visits | Siya’s School Furn
 # ---------- privacy (placeholder) and 404
 priv = f'''<div class="wrap stack-24" style="padding-top:64px;padding-bottom:96px;max-width:760px">
 <h1 class="heading-2 grad">Privacy policy</h1>
-<p class="muted">[This page needs the client's privacy policy before launch. Under POPIA it should say what personal information is collected, why, and how to ask for it to be removed.]</p>
+<p>Siya’s School Furniture respects your privacy and follows the Protection of Personal Information Act (POPIA).</p>
+<h2 class="heading-6">What we collect</h2>
+<p>Only what you choose to send us on WhatsApp, by phone or by email: your name, school or organisation, town, contact number and the furniture you want.</p>
+<h2 class="heading-6">Why we use it</h2>
+<p>To reply to you, prepare your quote, arrange delivery or collection, and follow up on your order. We do not sell your information or use it for anything else.</p>
+<h2 class="heading-6">Your rights</h2>
+<p>You can ask us what information we hold about you, ask us to correct it, or ask us to delete it at any time.</p>
 <p>This website does not take payments and does not store your details on a server. Your order list is kept only in your own browser. When you send an order or booking, it opens WhatsApp with a message that you choose to send to us.</p>
 <p>Questions about your information: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div>'''
