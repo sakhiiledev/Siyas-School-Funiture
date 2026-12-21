@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siyasschoolfuniture.co.za/sitemap.xml

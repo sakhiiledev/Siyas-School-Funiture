@@ -15,6 +15,8 @@ HOURS = 'Weekdays, 8am to 8pm'
 INSTAGRAM = 'https://www.instagram.com/siyas_school_furnitures/'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=100095042851447'
 WA = 'https://wa.me/27817042312?text='
+SITE_URL = 'https://siyasschoolfuniture.co.za'
+
 def wa(t): return WA + up.quote(t)
 e = html.escape
 
@@ -107,7 +109,9 @@ NAV = [('index.html', 'Home'), ('catalogue.html', 'Products'), ('book.html', 'Bo
 def page(fname, title, desc, body, current=None, drawer=True, home=False):
     links = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if current == h else ""}>{t}</a></li>' for h, t in NAV)
     mlinks = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    og = IMG['hero']
+    og = SITE_URL + '/' + IMG['hero']
+    robots = '<meta name="robots" content="noindex">\n' if fname == '404.html' else ''
+    canon = SITE_URL + '/' + ('' if fname == 'index.html' else fname)
     dr = ''
     if drawer:
         dr = f'''
@@ -133,16 +137,20 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
+{robots}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{og}">
+<meta property="og:url" content="{canon}">
+<link rel="canonical" href="{canon}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2F5D57">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -224,10 +232,9 @@ phases = ''.join(f'<div class="panel stack-8 reveal"><h3 class="heading-6">{t}</
 steps = ''.join(f'<div class="stack-12 reveal"><span class="num">{i + 1}</span><h3 class="heading-6">{t}</h3><p class="muted">{d}</p></div>' for i, (t, d) in enumerate(STEPS))
 faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS)
 words = ' '.join(f'<span class="w">{w}</span>' for w in TAGLINE.split())
-deliv = ''.join(f'<a href="{INSTAGRAM}" target="_blank" rel="noopener">[Instagram delivery photo {i}]</a>' for i in range(1, 5))
 faq_ld = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
     {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQS if '[' not in a]}, ensure_ascii=False)
-biz_ld = json.dumps({'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': SITE, 'telephone': PHONE_TEL, 'email': EMAIL,
+biz_ld = json.dumps({'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': SITE, 'url': SITE_URL, 'image': SITE_URL + '/assets/img/logo.png', 'telephone': PHONE_TEL, 'email': EMAIL,
     'address': {'@type': 'PostalAddress', 'streetAddress': '575 Servaas St', 'addressLocality': 'Pretoria West', 'postalCode': '0183', 'addressCountry': 'ZA'},
     'openingHours': 'Mo-Fr 08:00-20:00', 'sameAs': [INSTAGRAM, FACEBOOK]}, ensure_ascii=False)
 
@@ -267,10 +274,6 @@ home = f'''<section class="hero" aria-label="Introduction">
 <div class="stack-16"><p class="eyebrow">About us</p><h2 class="heading-3 grad">A Pretoria workshop building<br>for South African schools</h2>
 <p class="muted">[Why you started the business: two or three sentences in your own words about how Siya’s began.]</p>
 <p class="muted">Because we make every piece ourselves, we keep quality consistent across large school orders and keep prices fair for school budgets.</p></div>
-</div>
-<div class="stack-24 reveal">
-<div class="sechead"><div class="stack-12"><p class="eyebrow">From our Instagram</p><h2 class="heading-3">Recent deliveries</h2></div><a class="link" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow @siyas_school_furnitures {ARROW}</a></div>
-<div class="deliv">{deliv}</div>
 </div>
 </div></section>
 
@@ -399,4 +402,20 @@ nf = f'''<div class="wrap center"><div class="stack-24" style="padding:96px 0"><
 <p class="lead">The link may be old. Try the catalogue, or ask us on WhatsApp.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-primary" href="catalogue.html">Browse the catalogue</a><a class="btn btn-secondary" href="index.html">Back to home</a></div></div></div>'''
 write('404.html', page('404.html', f'Page not found | {SITE}', 'This page could not be found.', nf, drawer=False).replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/'))
+
+# ---------- icons, manifest, sitemap, robots
+from PIL import Image
+_logo = Image.open(OUT / 'assets/img/logo-large.webp').convert('RGBA')
+_logo.save(OUT / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+for _n in (192, 512):
+    _logo.resize((_n, _n), Image.LANCZOS).save(OUT / f'assets/img/icon-{_n}.png')
+write('site.webmanifest', json.dumps({'name': SITE, 'short_name': 'Siya’s', 'start_url': '/', 'display': 'standalone',
+    'background_color': '#FFFFFF', 'theme_color': '#2F5D57',
+    'icons': [{'src': f'/assets/img/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, ensure_ascii=False, indent=1))
+import datetime
+_today = datetime.date.today().isoformat()
+_pages = ['index.html', 'catalogue.html', 'book.html', 'privacy.html'] + sorted(p.name for p in OUT.glob('product-ssf-*.html'))
+_urls = ''.join(f'<url><loc>{SITE_URL}/{"" if p == "index.html" else p}</loc><lastmod>{_today}</lastmod></url>\n' for p in _pages)
+write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{_urls}</urlset>\n')
+write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n')
 print('built', len(list(OUT.glob('*.html'))), 'pages')
