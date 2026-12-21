@@ -264,3 +264,15 @@ img[src*="chemcraft.co.za"]{object-fit:contain!important;background:#fff}
 .swatches input:checked+span[data-light]{color:var(--ink)}
 
 img.logo-panel,.split img.logo-panel{width:100%;max-width:440px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;justify-self:center}
+
+.hero2{padding:120px 0 80px}
+.hero2 .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:center}
+.hero2-text{display:flex;flex-direction:column;gap:24px}
+.hero2 h1{font-size:60px;line-height:60px;font-weight:600;letter-spacing:-0.03em;max-width:680px;text-wrap:balance}
+.hero2 .sub{font-size:20px;line-height:28px;color:var(--muted);max-width:560px;text-wrap:pretty}
+.hero2 .hero-facts{border-top-color:var(--line);color:var(--muted)}
+.hero2-photo{display:block;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:transform .5s var(--ease)}
+.hero2-photo:hover{transform:translateY(-4px)}
+.hero2-photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain!important;padding:32px;background:#fff}
+@media (max-width:900px){.hero2{padding:112px 0 48px}.hero2 .wrap{grid-template-columns:1fr;gap:40px}.hero2 h1{font-size:48px;line-height:48px}.hero2 .sub{font-size:18px;line-height:28px}}
+@media (prefers-reduced-motion:reduce){.hero2-photo{transition:none}.hero2-photo:hover{transform:none}}

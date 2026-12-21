@@ -247,16 +247,16 @@ biz_ld = json.dumps({'@context': 'https://schema.org', '@type': 'LocalBusiness',
     'areaServed': {'@type': 'Country', 'name': 'South Africa'}, 'hasMap': 'https://www.google.com/maps/search/?api=1&query=575+Servaas+St,+Pretoria+West,+0183',
     'address_region_placeholder': None}, ensure_ascii=False)
 
-home = f'''<section class="hero" aria-label="Introduction">
-<img src="{IMG['hero']}" alt="Classroom with rows of wooden school desks" width="1024" height="1280" fetchpriority="high">
+home = f'''<section class="hero2" aria-label="Introduction">
 <div class="wrap">
-<p class="eyebrow" style="color:#E5E5E5">School furniture manufacturer, Pretoria</p>
-<h1 class="grad-dark">School furniture for<br>South African classrooms.</h1>
-<div class="hero-row">
+<div class="hero2-text">
+<p class="eyebrow">School furniture manufacturer, Pretoria</p>
+<h1 class="grad">School furniture for<br>South African classrooms.</h1>
 <p class="sub">Desks, chairs and tables for every phase, from Grade R to Grade 12. Made in our Pretoria workshop and delivered to schools nationwide.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-light" href="catalogue.html">Browse the catalogue {ARROW}</a><a class="btn btn-ghost-light" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} WhatsApp us</a></div>
-</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-primary" href="catalogue.html">Browse the catalogue {ARROW}</a><a class="btn btn-secondary" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} WhatsApp us</a></div>
 <ul class="hero-facts"><li>Nationwide delivery</li><li>Collection in Pretoria</li><li>Orders on WhatsApp</li><li>{HOURS}</li></ul>
+</div>
+<a class="hero2-photo" href="product-ssf-h04.html?colour=Blue" aria-label="View the blue polyshell chair"><img src="{IMG['p450b']}" alt="Blue polyshell school chair on a steel frame" width="800" height="800" fetchpriority="high"></a>
 </div>
 </section>
 
@@ -303,7 +303,7 @@ home = f'''<section class="hero" aria-label="Introduction">
 <script type="application/ld+json">{biz_ld}</script>
 <script type="application/ld+json">{faq_ld}</script>'''
 write('index.html', page('index.html', f'School furniture in Pretoria | Desks, chairs and tables | Siya’s',
-      'School furniture manufacturer in Pretoria West. School desks, polyshell chairs and classroom tables for Grade R to Grade 12, delivered across South Africa.', home, 'index.html'))
+      'School furniture manufacturer in Pretoria West. School desks, polyshell chairs and classroom tables for Grade R to Grade 12, delivered across South Africa.', home, 'index.html', image=IMG['p450b']))
 
 # ---------- catalogue
 catbtns = f'<li><button type="button" data-cat="all" aria-pressed="true"><span>All products</span><span class="n">{len(PRODS)}</span></button></li>' + ''.join(

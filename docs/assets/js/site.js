@@ -214,6 +214,9 @@
       });
     });
     upd();
+    var want = new URLSearchParams(location.search).get('colour');
+    var pick = want && $('input[name="pcol"][value="' + want.replace(/[^A-Za-z]/g, '') + '"]');
+    if (pick) { pick.checked = true; pick.dispatchEvent(new Event('change')); }
   }
 
   /* Booking form */
