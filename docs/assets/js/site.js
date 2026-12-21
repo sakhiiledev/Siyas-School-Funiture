@@ -200,7 +200,14 @@
     $$('[data-pstep]').forEach(function (b) {
       b.addEventListener('click', function () { pq.value = Math.max(1, (parseInt(pq.value, 10) || 1) + parseInt(b.dataset.pstep, 10)); upd(); });
     });
-    pq.addEventListener('input', upd);
+    pq.addEventListener('input', function () { upd(); $$('[data-class]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); });
+    $$('[data-class]').forEach(function (b) {
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        pq.value = b.dataset.class; upd();
+        $$('[data-class]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
     $$('input[name="pcol"]').forEach(function (r) {
       r.addEventListener('change', function () {
         upd();

@@ -44,30 +44,31 @@ IMG.update({
     'cjolly': CC + '2025/08/JOLLY-TABLE.png',
 })
 
-CATS = [('combo', 'Combination desks'), ('desks', 'School desks'), ('chairs', 'Polyshell chairs'),
-        ('tables', 'Tables'), ('early', 'Early learning'), ('teacher', 'Teacher furniture')]
+CATS = [('gradeR', 'Grade R and crèche'), ('foundation', 'Foundation phase'), ('primary', 'Intermediate and senior phase'),
+        ('high', 'High school'), ('staff', 'Teachers and training rooms')]
+CATSHORT = {'gradeR': 'Grade R', 'foundation': 'Grade 1 to 3', 'primary': 'Grade 4 to 7', 'high': 'Grade 8 to 12', 'staff': 'Staff and adults'}
 CATNAME = dict(CATS)
-# code, name, category, grades, short description, image key. Codes are placeholders until Siyas confirms them.
+# code, name, school phase, grades, short description, image key. Names and wording are Siya's own.
 PRODS = [
-    ('SSF-C01', 'Junior single combination desk', 'combo', 'Grade 1 to 5', 'Desk and seat joined in one steel frame, sized for younger learners.', 'ccombo'),
-    ('SSF-C02', 'Junior double combination desk', 'combo', 'Grade 1 to 5', 'Two learners share one desk and bench. Book shelf under the top.', 'ccombo'),
-    ('SSF-C03', 'Senior single combination desk', 'combo', 'Grade 6 to 12', 'Taller desk and seat in one frame for senior phase classrooms.', 'ccombo'),
-    ('SSF-C04', 'Senior double combination desk', 'combo', 'Grade 6 to 12', 'Seats two senior learners with an attached bench and book shelf.', 'ccombo'),
-    ('SSF-D01', 'Foundation single desk', 'desks', 'Grade 1 to 2', 'Low single desk with an open book shelf.', 'csdesk'),
-    ('SSF-D02', 'Intermediate single desk', 'desks', 'Grade 3 to 5', 'Single desk with an open book shelf.', 'csdesk'),
-    ('SSF-D03', 'Senior single desk', 'desks', 'Grade 6 to 12', 'Full height single desk with an open book shelf.', 'csdesk'),
-    ('SSF-D04', 'Junior double desk', 'desks', 'Grade 1 to 5', 'Desk for two learners with a split shelf underneath.', 'cddesk'),
-    ('SSF-D05', 'Senior double desk', 'desks', 'Grade 6 to 12', 'Full height desk for two learners with a split shelf.', 'cddesk'),
-    ('SSF-H01', 'Polyshell chair, 325mm seat', 'chairs', 'Grade R and crèche', 'Small plastic shell chair on a steel frame for the youngest learners. Stacks for storage.', 'p325'),
-    ('SSF-H02', 'Polyshell chair, 375mm seat', 'chairs', 'Grade 1 to 3', 'Primary size plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p375'),
-    ('SSF-H03', 'Polyshell chair, 400mm seat', 'chairs', 'Grade 4 to 7', 'Higher primary plastic shell chair on a powder coated steel frame. Stacks for storage.', 'p400'),
-    ('SSF-H04', 'Polyshell chair, 450mm seat', 'chairs', 'Grade 8 to 12 and adult', 'Full size plastic shell chair for senior classrooms, halls and canteens. Stacks for storage.', 'p450c'),
-    ('SSF-T01', 'Rectangular training table', 'tables', 'Senior and adult', 'Wood top on a steel frame for training rooms and libraries.', 'ctrap'),
-    ('SSF-T02', 'Trapezoid group table', 'tables', 'All grades', 'Fits together with others to make group work layouts.', 'ctrap'),
-    ('SSF-K01', 'Baby table with melamine top', 'early', 'Grade R and crèche', 'Low table with a white melamine top on a black or red steel frame.', 'cbaby'),
-    ('SSF-K02', 'Square activity table, 750mm', 'early', 'Grade R and crèche', 'Plastic square table, 750 by 750mm and 500mm high, for group activities.', 'cjolly'),
-    ('SSF-K03', 'Preschool trapezoid table', 'early', 'Grade R and crèche', 'Low trapezoid table with an oak melamine or supawood top. Fits together for group work.', 'cptrap'),
-    ('SSF-E01', "Teacher's desk", 'teacher', 'Staff', 'Wood top with a lockable three drawer pedestal.', 'ctdesk'),
+    ('SSF-H01', 'Little learner chair 325', 'gradeR', 'Grade R and crèche', 'A light, low chair that small hands can carry and stack at the end of the day. Wipe clean seat on a steel frame.', 'p325'),
+    ('SSF-K01', 'Little learner table', 'gradeR', 'Grade R and crèche', 'Low table with a smooth white top that cleans easily after paint and play dough. Steel legs in black or red.', 'cbaby'),
+    ('SSF-K02', 'Play corner table 750', 'gradeR', 'Grade R and crèche', 'Square 750mm table at 500mm high, sized for four little learners working together.', 'cjolly'),
+    ('SSF-K03', 'Little learner group table', 'gradeR', 'Grade R and crèche', 'Low group table with an oak or supawood top. Push a few together to make a circle for story time.', 'cptrap'),
+    ('SSF-H02', 'Foundation classroom chair 375', 'foundation', 'Grade 1 to 3', 'Sized for the first school years so feet sit flat on the floor. Stacks away for cleaning.', 'p375'),
+    ('SSF-D01', 'Foundation learner desk', 'foundation', 'Grade 1 to 3', 'One learner desk at the right height for Grade 1 to 3, with a shelf for books and lunch boxes.', 'csdesk'),
+    ('SSF-D04', 'Foundation pair desk', 'foundation', 'Grade 1 to 3', 'One desk for two learners, a good fit for busy classrooms where space is tight. Split shelf underneath.', 'cddesk'),
+    ('SSF-C01', 'Foundation combo desk, one seat', 'foundation', 'Grade 1 to 3', 'Desk and seat built into one frame, so nothing gets dragged around and rows stay neat.', 'ccombo'),
+    ('SSF-C02', 'Foundation combo desk, two seats', 'foundation', 'Grade 1 to 3', 'Two learners share a desk and a fixed bench. Saves floor space in full classrooms.', 'ccombo'),
+    ('SSF-H03', 'Primary classroom chair 400', 'primary', 'Grade 4 to 7', 'The step up chair for growing learners in the intermediate and senior phase. Stacks for storage.', 'p400'),
+    ('SSF-D02', 'Primary learner desk', 'primary', 'Grade 4 to 7', 'One learner desk at a mid height for Grade 4 to 7, with an open shelf for books.', 'csdesk'),
+    ('SSF-T02', 'Group work table', 'primary', 'All grades', 'Trapezoid table that joins with others into hexagons or long rows for group projects.', 'ctrap'),
+    ('SSF-H04', 'High school chair 450', 'high', 'Grade 8 to 12 and adults', 'Full size chair for high school classrooms, exam halls and canteens. Comes in six colours.', 'p450c'),
+    ('SSF-D03', 'High school learner desk', 'high', 'Grade 8 to 12', 'Full height single desk with a book shelf, built to last through years of exams.', 'csdesk'),
+    ('SSF-D05', 'High school pair desk', 'high', 'Grade 8 to 12', 'Full height desk for two learners with a split shelf, for large high school classes.', 'cddesk'),
+    ('SSF-C03', 'High school combo desk, one seat', 'high', 'Grade 8 to 12', 'Taller desk and seat in one frame. Rows stay straight for tests and exams.', 'ccombo'),
+    ('SSF-C04', 'High school combo desk, two seats', 'high', 'Grade 8 to 12', 'Two senior learners share a desk and a fixed bench, with a shelf under the top.', 'ccombo'),
+    ('SSF-E01', "Teacher's desk with lockable drawers", 'staff', 'Staff', 'Sturdy wood top with a three drawer pedestal that locks, so marking and keys stay safe.', 'ctdesk'),
+    ('SSF-T01', 'Staff and training table', 'staff', 'Staff and adults', 'Long wood top table on a steel frame for staff rooms, libraries and training rooms.', 'ctrap'),
 ]
 POLY_COLOURS = ['Charcoal', 'Blue', 'Burgundy', 'Orange', 'Red', 'Beige']
 COLOUR_HEX = {'Charcoal': '#3A3F44', 'Blue': '#1E4FA0', 'Burgundy': '#7A1F2B', 'Orange': '#E8731A', 'Red': '#C62828', 'Beige': '#D9C4A0'}
@@ -204,9 +205,9 @@ def pcard(p, i, shop=False):
         ctl = f'<div class="foot"><a class="link btn-sm" href="{wa(f"Hello Siya’s School Furniture, I would like a quote for {n} ({code}). Quantity: ")}" target="_blank" rel="noopener">Order on WhatsApp {ARROW}</a></div>'
     text = f'{code} {n} {CATNAME[cat]} {gr} {d}'.lower()
     return f'''<article class="card pcard reveal" data-cat="{cat}" data-code="{code}" data-name="{e(n)}" data-order="{i}" data-text="{e(text)}">
-<a class="ph cover" href="{purl(code)}"><img src="{IMG[im]}" alt="{e(n)}" loading="lazy" width="800" height="600">{f'<span class="badge">{gr}</span>' if shop else ''}</a>
+<a class="ph cover" href="{purl(code)}"><img src="{IMG[im]}" alt="{e(n)}" loading="lazy" width="800" height="600"><span class="badge">{gr}</span></a>
 <div class="body">
-<span class="caption-4 muted">{code}{'' if shop else ' · ' + gr}</span>
+<span class="caption-4 muted">{code}</span>
 <h3 class="title-2" style="font-weight:600"><a href="{purl(code)}" style="text-decoration:none">{e(n)}</a></h3>
 <p class="body-6 muted">{e(d)}</p>
 {ctl}
@@ -231,7 +232,10 @@ for key, label in CATS:
     ex = next(p for p in PRODS if p[2] == key)
     tiles += f'''<a href="catalogue.html?cat={key}" class="card tile reveal" style="text-decoration:none">
 <div class="ph"><img src="{IMG[ex[5]]}" alt="{e(ex[1])}" loading="lazy" width="800" height="600"></div>
-<div class="tfoot"><span class="title-2" style="font-weight:600">{label}</span><span class="caption-2 muted">{n} products</span></div></a>'''
+<div class="tfoot"><div class="stack-4"><span class="title-2" style="font-weight:600">{label}</span><span class="caption-2 muted">{CATSHORT[key]} · {n} products</span></div><span class="tile-go" aria-hidden="true">{ARROW}</span></div></a>'''
+tiles += f'''<a href="{wa('Hello Siya’s School Furniture, please help me choose furniture for my school. Grades and learner numbers: ')}" target="_blank" rel="noopener" class="card tile tile-help reveal" style="text-decoration:none">
+<div class="stack-12" style="padding:32px;flex-grow:1;justify-content:center"><p class="eyebrow">Not sure what you need?</p><p class="heading-5">Send us your grades and learner numbers. We’ll put the list together for you.</p></div>
+<div class="tfoot"><span class="title-3" style="font-weight:600">Ask on WhatsApp</span><span class="tile-go" aria-hidden="true">{ARROW}</span></div></a>'''
 BYCODE = {p[0]: p for p in PRODS}
 feat = ''.join(pcard(BYCODE[c], i) for i, c in enumerate(['SSF-C04', 'SSF-H04', 'SSF-E01', 'SSF-K01']))
 phases = ''.join(f'<div class="panel stack-8 reveal"><h3 class="heading-6">{t}</h3><p class="body-6 muted">{d}</p></div>' for t, d in PHASES)
@@ -261,14 +265,10 @@ home = f'''<section class="hero" aria-label="Introduction">
 </section>
 
 <section class="section"><div class="wrap stack-48">
-<div class="sechead reveal"><div class="stack-12"><p class="eyebrow">Shop by category</p><h2 class="heading-2 grad">What we make</h2></div><a class="link" href="catalogue.html">View all {len(PRODS)} products {ARROW}</a></div>
+<div class="sechead reveal"><div class="stack-12"><p class="eyebrow">Shop by school phase</p><h2 class="heading-2 grad">Furniture sized for<br>every grade</h2></div><a class="link" href="catalogue.html">View all {len(PRODS)} products {ARROW}</a></div>
 <div class="grid grid-3">{tiles}</div>
 </div></section>
 
-<section class="section soft"><div class="wrap stack-48">
-<div class="stack-12 reveal"><p class="eyebrow">For every phase</p><h2 class="heading-2 grad">Sized for the<br>learners using them</h2><p class="lead">School furniture only works when it fits. We make our desks and chairs in heights for each school phase.</p></div>
-<div class="grid grid-4">{phases}</div>
-</div></section>
 
 <section class="section"><div class="wrap stack-48">
 <div class="sechead reveal"><div class="stack-12"><p class="eyebrow">Most ordered</p><h2 class="heading-2 grad">Popular with schools</h2></div><a class="link" href="catalogue.html">Full catalogue {ARROW}</a></div>
@@ -353,9 +353,9 @@ for p in PRODS:
 <div class="pd" style="margin-top:24px">
 <div class="gallery"><div class="main"><img src="{IMG[im]}" alt="{e(n)}" width="800" height="600"></div><div class="thumbs">{thumbs}</div></div>
 <div class="stack-24">
-<div class="stack-12"><span class="caption-4 muted">{code} · {CATNAME[k]}</span><h1 class="heading-3 grad">{e(n)}</h1><p class="muted">{e(d)}</p></div>
+<div class="stack-12"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="gradebadge">Good for {gr}</span><span class="caption-4 muted">{code} · {CATNAME[k]}</span></div><h1 class="heading-3 grad">{e(n)}</h1><p class="muted">{e(d)}</p></div>
 {colh}
-<div class="stack-8"><span class="legend">Quantity</span><div class="addrow"><div class="qty"><button type="button" data-pstep="-1" aria-label="Fewer">−</button><input id="pqty" type="number" min="1" inputmode="numeric" value="30" aria-label="Quantity"><button type="button" data-pstep="1" aria-label="More">+</button></div></div></div>
+<div class="stack-8"><span class="legend">Quantity</span><div class="classbtns" role="group" aria-label="Quick class sizes"><button type="button" data-class="30">Class of 30</button><button type="button" data-class="40">Class of 40</button><button type="button" data-class="120">Whole grade, 120</button></div><div class="addrow"><div class="qty"><button type="button" data-pstep="-1" aria-label="Fewer">−</button><input id="pqty" type="number" min="1" inputmode="numeric" value="30" aria-label="Quantity"><button type="button" data-pstep="1" aria-label="More">+</button></div></div></div>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a id="pwa" class="btn btn-primary" data-code="{code}" data-name="{e(n)}" href="{wa(f'Hello Siya’s School Furniture, I would like a quote for 30 x {n} ({code}).')}" target="_blank" rel="noopener">{WAI} Order on WhatsApp</a>
 <button type="button" class="btn btn-secondary" data-addcode="{code}" data-qty-from="#pqty" data-open-after>Add to order list</button></div>
 <div class="perks"><div><strong style="font-weight:600">Nationwide delivery</strong><br><span class="muted">Quoted with your order</span></div><div><strong style="font-weight:600">Collect in Pretoria</strong><br><span class="muted">{HOURS}</span></div></div>
