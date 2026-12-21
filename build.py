@@ -116,6 +116,7 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False, image=
     og = _im if _im.startswith('http') else SITE_URL + '/' + _im
     ldh = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     robots = '<meta name="robots" content="noindex">\n' if fname == '404.html' else ''
+    if fname == 'index.html': robots += f'<link rel="preload" as="image" href="{IMG["hero"]}" fetchpriority="high">\n'
     canon = SITE_URL + '/' + ('' if fname == 'index.html' else fname)
     dr = ''
     if drawer:
@@ -168,7 +169,7 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False, image=
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
 <nav class="navbar" aria-label="Main">
-<a class="brand" href="index.html"><img src="assets/img/logo.png" alt="Siya’s School Furniture logo" width="40" height="40"><span>Siya’s</span></a>
+<a class="brand" href="index.html"><img src="assets/img/logo-128.webp" alt="Siya’s School Furniture logo" width="40" height="40"><span>Siya’s</span></a>
 <ul class="navlinks">{links}</ul>
 <a class="btn btn-primary btn-sm" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener" aria-label="Order on WhatsApp">{WAI}<span class="ctatext">Order on WhatsApp</span></a>
 <button type="button" class="menubtn" aria-expanded="false" aria-controls="mpanel" aria-label="Open menu"><span></span><span></span></button>
@@ -180,7 +181,7 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False, image=
 </main>
 <footer class="footer">
 <div class="wrap cols">
-<div><img src="assets/img/logo.png" alt="Siya’s School Furniture logo" width="64" height="64" style="margin-bottom:12px"><h2>{SITE}</h2><p>School furniture manufacturer in Pretoria. Delivery across South Africa.</p></div>
+<div><img src="assets/img/logo-128.webp" alt="Siya’s School Furniture logo" width="64" height="64" style="margin-bottom:12px"><h2>{SITE}</h2><p>School furniture manufacturer in Pretoria. Delivery across South Africa.</p></div>
 <div><h2>Contact</h2><p><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
 <div><h2>Workshop</h2><p>{ADDRESS}</p><p>{HOURS}</p></div>
 <div><h2>Follow</h2><p><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a></p><p><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a></p></div>
@@ -189,6 +190,8 @@ def page(fname, title, desc, body, current=None, drawer=True, home=False, image=
 </footer>{dr}
 <script src="assets/js/products.js"></script>
 <script src="assets/js/site.js"></script>
+<script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 '''
