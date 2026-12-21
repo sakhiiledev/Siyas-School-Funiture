@@ -251,7 +251,7 @@ home = f'''<section class="hero2" aria-label="Introduction">
 <div class="wrap">
 <div class="hero2-text">
 <p class="eyebrow">School furniture manufacturer, Pretoria</p>
-<h1 class="grad">School furniture for<br>South African classrooms.</h1>
+<h1 class="grad">School furniture for South African classrooms.</h1>
 <p class="sub">Desks, chairs and tables for every phase, from Grade R to Grade 12. Made in our Pretoria workshop and delivered to schools nationwide.</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-primary" href="catalogue.html">Browse the catalogue {ARROW}</a><a class="btn btn-secondary" href="{wa('Hello Siya’s School Furniture, I would like a quote for school furniture.')}" target="_blank" rel="noopener">{WAI} WhatsApp us</a></div>
 <ul class="hero-facts"><li>Nationwide delivery</li><li>Collection in Pretoria</li><li>Orders on WhatsApp</li><li>{HOURS}</li></ul>
